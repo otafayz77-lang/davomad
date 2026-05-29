@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Davomat Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      body {
+        background: linear-gradient(135deg, #000, #111, #1f1f1f);
+        overflow-x: hidden;
+      }
+
+      .glass {
+        backdrop-filter: blur(15px);
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 0 30px rgba(255, 0, 0, 0.2);
+      }
+
+      .redGlow {
+        box-shadow: 0 0 25px rgba(255, 0, 0, 0.4);
+      }
+    </style>
+  </head>
+  <body class="text-white min-h-screen p-5 font-sans">
+    <div id="app"></div>
+
+    <script>
+      let teachers = JSON.parse(localStorage.getItem("teachers")) || [];
+      let groups = JSON.parse(localStorage.getItem("groups")) || [
+        {
+          name: "Frontend",
+          students: ["Ali Valiyev", "Hasan Karimov", "Sardor Aliyev"],
+          attendance: {},
+        },
+        {
+          name: "Backend",
+          students: ["Jamshid Nur", "Azizbek"],
+          attendance: {},
+        },
+      ];
+
+      function save() {
+        localStorage.setItem("teachers", JSON.stringify(teachers));
+        localStorage.setItem("groups", JSON.stringify(groups));
+      }
+
+      function home() {
+        app.innerHTML = `
+  <div class="max-w-6xl mx-auto">
+
+    <div class="text-center mb-12">
+      <h1 class="text-6xl font-black text-red-500">DAVOMAT PRO</h1>
+      <p class="text-gray-300 mt-4 text-xl">Premium oq-qora-qizil davomat tizimi</p>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-10">
+
+      <div class="glass rounded-3xl p-10 redGlow hover:scale-105 duration-300">
+        <h2 class="text-4xl font-bold mb-5">ADMIN</h2>
+        <p class="text-gray-400 mb-8">Guruhlar va o‘quvchilarni boshqarish</p>
+
+        <input id="adminEmail" type="email" placeholder="Admin Email"
+        class="w-full mb-4 p-4 rounded-xl bg-black border border-red-500 outline-none">
+
+        <input id="adminCode" type="password" placeholder="Kod"
+        class="w-full mb-6 p-4 rounded-xl bg-black border border-red-500 outline-none">
+
+        <button onclick="adminLogin()"
+        class="w-full bg-red-600 hover:bg-red-700 p-4 rounded-xl text-xl font-bold">
+          Admin Kirish
+        </button>
+      </div>
+
+      <div class="glass rounded-3xl p-10 redGlow hover:scale-105 duration-300">
+        <h2 class="text-4xl font-bold mb-5">O‘QITUVCHI</h2>
+        <p class="text-gray-400 mb-8">Davomat belgilash tizimi</p>
+
+        <div class="grid gap-4">
+          <button onclick="teacherRegisterPage()"
+          class="bg-white text-black font-bold p-4 rounded-xl hover:scale-105 duration-300">
+            Yangi O‘qituvchi
+          </button>
+
+          <button onclick="teacherLoginPage()"
+          class="bg-red-600 p-4 rounded-xl hover:bg-red-700 text-xl font-bold">
+            Kirish
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  `;
+      }
+
+      function teacherRegisterPage() {
+        app.innerHTML = `
+  <div class="max-w-xl mx-auto glass rounded-3xl p-10 mt-10">
+
+    <h1 class="text-4xl font-bold text-center mb-8 text-red-500">Yangi O‘qituvchi</h1>
+
+    <input id="newUser" placeholder="Username"
+    class="w-full mb-4 p-4 rounded-xl bg-black border border-red-500">
+
+    <input id="newPass" type="password" placeholder="Parol"
+    class="w-full mb-6 p-4 rounded-xl bg-black border border-red-500">
+
+    <button onclick="registerTeacher()"
+    class="w-full bg-red-600 p-4 rounded-xl font-bold text-xl hover:bg-red-700">
+      Account Ochish
+    </button>
+
+    <button onclick="home()"
+    class="w-full mt-4 bg-white text-black p-4 rounded-xl font-bold">
+      Orqaga
+    </button>
+
+  </div>
+  `;
+      }
+
+      function registerTeacher() {
+        let u = document.getElementById("newUser").value;
+        let p = document.getElementById("newPass").value;
+
+        if (!u || !p) {
+          alert("Ma’lumot kiriting");
+          return;
+        }
+
+        teachers.push({ username: u, password: p });
+        save();
+        alert("Account yaratildi");
+        teacherLoginPage();
+      }
+
+      function teacherLoginPage() {
+        app.innerHTML = `
+  <div class="max-w-xl mx-auto glass rounded-3xl p-10 mt-10">
+
+    <h1 class="text-4xl font-bold text-center mb-8 text-red-500">O‘qituvchi Kirish</h1>
+
+    <input id="loginUser" placeholder="Username"
+    class="w-full mb-4 p-4 rounded-xl bg-black border border-red-500">
+
+    <input id="loginPass" type="password" placeholder="Parol"
+    class="w-full mb-6 p-4 rounded-xl bg-black border border-red-500">
+
+    <button onclick="teacherLogin()"
+    class="w-full bg-red-600 p-4 rounded-xl font-bold text-xl hover:bg-red-700">
+      Kirish
+    </button>
+
+    <button onclick="home()"
+    class="w-full mt-4 bg-white text-black p-4 rounded-xl font-bold">
+      Orqaga
+    </button>
+
+  </div>
+  `;
+      }
+
+      function teacherLogin() {
+        let u = document.getElementById("loginUser").value;
+        let p = document.getElementById("loginPass").value;
+
+        let found = teachers.find((t) => t.username === u && t.password === p);
+
+        if (found) {
+          teacherPanel();
+        } else {
+          alert("Username yoki parol xato");
+        }
+      }
+
+      function teacherPanel() {
+        let html = `
+  <div class="max-w-6xl mx-auto">
+
+    <div class="flex justify-between items-center mb-10">
+      <h1 class="text-5xl font-black text-red-500">GURUHLAR</h1>
+
+      <div class="flex gap-4">
+        <button onclick="resetAll()"
+        class="bg-red-700 px-6 py-3 rounded-xl font-bold">
+          Yangilash
+        </button>
+
+        <button onclick="home()"
+        class="bg-white text-black px-6 py-3 rounded-xl font-bold">
+          Chiqish
+        </button>
+      </div>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-8">
+  `;
+
+        groups.forEach((g, index) => {
+          html += `
+      <div class="glass rounded-3xl p-8 redGlow">
+        <h2 class="text-3xl font-bold mb-5">${g.name}</h2>
+
+        <div class="space-y-4">
+    `;
+
+          g.students.forEach((student) => {
+            html += `
+      <div class="bg-black p-4 rounded-2xl border border-gray-700">
+
+        <div class="text-xl mb-3 font-bold">${student}</div>
+
+        <div class="flex flex-wrap gap-3">
+
+          <button onclick="mark('${g.name}','${student}','Keldi')"
+          class="bg-green-600 px-4 py-2 rounded-xl font-bold">
+            Keldi
+          </button>
+
+          <button onclick="mark('${g.name}','${student}','Kelmadi')"
+          class="bg-red-600 px-4 py-2 rounded-xl font-bold">
+            Kelmadi
+          </button>
+
+          <button onclick="mark('${g.name}','${student}','Sababli')"
+          class="bg-yellow-500 text-black px-4 py-2 rounded-xl font-bold">
+            Sababli
+          </button>
+
+        </div>
+
+      </div>
+      `;
+          });
+
+          html += `
+        </div>
+      </div>
+    `;
+        });
+
+        html += `</div></div>`;
+
+        app.innerHTML = html;
+      }
+
+      function mark(group, student, status) {
+        let g = groups.find((x) => x.name === group);
+        g.attendance[student] = status;
+        save();
+        alert(student + " -> " + status);
+      }
+
+      function adminLogin() {
+        let email = document.getElementById("adminEmail").value;
+        let code = document.getElementById("adminCode").value;
+
+        if (email === "admin@gmail.com" && code === "1234") {
+          adminPanel();
+        } else {
+          alert("Admin xato");
+        }
+      }
+
+      function adminPanel() {
+        let html = `
+  <div class="max-w-7xl mx-auto">
+
+    <div class="flex justify-between items-center mb-10">
+      <h1 class="text-5xl font-black text-red-500">ADMIN PANEL</h1>
+
+      <div class="flex gap-4">
+
+        <button onclick="resetAll()"
+        class="bg-red-700 px-6 py-3 rounded-xl font-bold">
+          Hamma Ma’lumotni Tozalash
+        </button>
+
+        <button onclick="home()"
+        class="bg-white text-black px-6 py-3 rounded-xl font-bold">
+          Chiqish
+        </button>
+
+      </div>
+    </div>
+
+    <div class="grid gap-8">
+  `;
+
+        groups.forEach((g, index) => {
+          html += `
+    <div class="glass rounded-3xl p-8">
+
+      <div class="flex justify-between items-center mb-5 flex-wrap gap-4">
+        <h2 class="text-3xl font-bold">${g.name}</h2>
+
+        <div class="flex gap-3">
+
+          <button onclick="addStudent(${index})"
+          class="bg-green-600 px-5 py-3 rounded-xl font-bold">
+            O‘quvchi Qo‘shish
+          </button>
+
+          <button onclick="removeStudent(${index})"
+          class="bg-red-600 px-5 py-3 rounded-xl font-bold">
+            O‘quvchi Ayirish
+          </button>
+
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-4">
+    `;
+
+          g.students.forEach((student) => {
+            let status = g.attendance[student] || "Belgilanmagan";
+
+            html += `
+      <div class="bg-black rounded-2xl p-5 border border-gray-700">
+
+        <div class="text-2xl font-bold mb-2">${student}</div>
+
+        <div class="text-red-400 text-lg">
+          Holat: ${status}
+        </div>
+
+      </div>
+      `;
+          });
+
+          html += `
+      </div>
+    </div>
+    `;
+        });
+
+        html += `</div></div>`;
+
+        app.innerHTML = html;
+      }
+
+      function addStudent(index) {
+        let name = prompt("O‘quvchi ism familyasi");
+
+        if (name) {
+          groups[index].students.push(name);
+          save();
+          adminPanel();
+        }
+      }
+
+      function removeStudent(index) {
+        let name = prompt("O‘chiriladigan o‘quvchi");
+
+        groups[index].students = groups[index].students.filter(
+          (x) => x !== name,
+        );
+
+        save();
+        adminPanel();
+      }
+
+      function resetAll() {
+        if (confirm("Hamma ma’lumot o‘chsinmi?")) {
+          localStorage.clear();
+          location.reload();
+        }
+      }
+
+      setInterval(() => {
+        localStorage.clear();
+      }, 86400000);
+
+      home();
+    </script>
+  </body>
+</html>
